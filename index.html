@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d97732"><link rel="manifest" href="manifest.webmanifest">
+<title>Jajanan Mama Jenna</title>
+<style>
+:root{--orange:#d97732;--cream:#fff7e9;--brown:#57351f}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--brown);font:15px system-ui}header{background:linear-gradient(135deg,#f6b45b,#d97732);padding:22px 16px;color:white;text-align:center}header h1{margin:4px 0;font-size:25px}header p{margin:0}main{max-width:850px;margin:auto;padding:14px}.panel{background:white;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 3px 12px #70451a12}.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}button{border:0;border-radius:12px;padding:10px 13px;background:var(--orange);color:white;font-weight:650}.tabs button{white-space:nowrap;background:#f0dfc9;color:var(--brown)}.tabs button.active{background:var(--orange);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.item{border:1px solid #f0dfc9;border-radius:14px;padding:10px;text-align:center}.pic{font-size:42px;background:#fff2dc;border-radius:12px;padding:10px}.item h3{font-size:15px;margin:8px 0 3px}small,.muted{color:#876b55}.price{font-weight:750;margin:5px}input,select{width:100%;padding:11px;border:1px solid #e5d3bd;border-radius:10px;margin:5px 0 10px;background:white;color:var(--brown)}label{font-size:13px;font-weight:650}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.secondary{background:#ead8c3;color:var(--brown)}.danger{background:#b42318}.hidden{display:none}.stat{font-size:22px;font-weight:800}table{width:100%;border-collapse:collapse;font-size:13px}#history{overflow-x:auto}td,th{text-align:left;padding:8px;border-bottom:1px solid #f0e6da}.status{padding:9px 12px;border-radius:10px;background:#fff2dc;margin:10px 0}.status.ok{background:#e8f7ed;color:#176b35}.status.err{background:#fdebea;color:#9b1c1c}.tabs button{padding:10px}
+.qris-image{display:block;width:100%;max-width:420px;height:auto;margin:12px auto;border-radius:12px;background:white}
+</style></head><body>
+<header><div style="font-size:36px">👩‍🍳</div><h1>Jajanan Mama Jenna</h1><p>Homemade, heartmade</p></header>
+<main>
+<section id="loginPanel" class="panel">
+<h3>Masuk ke Jajanan Mama Jenna</h3><p class="muted">Gunakan akun yang sama di HP kamu dan HP istri agar data tersinkron.</p>
+<label>Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="Email akun Supabase">
+<label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password akun Supabase">
+<button id="loginButton" onclick="login()">Masuk</button><div id="loginMessage" class="muted"></div>
+</section>
+<section id="appPanel" class="hidden">
+<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><b>Status sinkronisasi</b><div id="syncStatus" class="muted">Menghubungkan...</div></div><div style="display:flex;gap:6px"><button class="secondary" onclick="refreshCloud()">Muat ulang</button><button class="secondary" onclick="logout()">Keluar</button></div></div></div>
+<div class="tabs" id="tabs"><button class="active" data-tab="jualan">Jualan</button><button data-tab="stok">Stok & Harga</button><button data-tab="modal">Modal & Biaya</button><button data-tab="laporan">Laporan</button><button data-tab="scanqris">Scan QRIS</button><button data-tab="pengaturan">Pengaturan</button></div>
+<section id="jualan"><div class="panel"><b>Data Pembeli</b><label>Nama pembeli</label><input id="buyerName" placeholder="Masukkan nama pembeli (boleh dikosongkan)"><div class="row"><div><label>Status pembayaran</label><select id="paymentStatus"><option value="paid">Sudah bayar</option><option value="unpaid">Belum bayar</option></select></div><div><label>Metode pembayaran</label><select id="paymentMethod"><option value="cash">Cash</option><option value="qris">QRIS</option></select></div></div><b>Keranjang</b><div id="cart">Belum ada barang dipilih.</div><div class="stat" id="total">Rp0</div><button onclick="checkout()">Simpan Penjualan</button></div><div class="grid" id="products"></div></section>
+<section id="stok" class="hidden"><div class="panel"><h3>Tambah Item</h3><label>Nama item</label><input id="pname" placeholder="Nama jajanan"><div class="row"><div><label>Harga jual (Rp)</label><input id="pprice" type="number" min="0"></div><div><label>Modal per item (Rp)</label><input id="pcost" type="number" min="0"></div></div><label>Stok tersedia</label><input id="pstock" type="number" min="0"><button onclick="saveProduct()">Simpan Item</button></div><div class="panel"><h3>Daftar stok</h3><div id="stocklist"></div></div></section>
+<section id="modal" class="hidden"><div class="panel"><h3>Catat Modal Awal / Tambahan</h3><label>Jumlah modal (Rp)</label><input id="capital" type="number" min="1"><button onclick="addCapital()">Simpan Modal</button></div><div class="panel"><h3>Catat Biaya / Belanja</h3><label>Keterangan</label><input id="expenseName" placeholder="Contoh: beli bahan baku"><label>Jumlah (Rp)</label><input id="expenseAmount" type="number" min="1"><button onclick="addExpense()">Simpan Biaya</button></div><div class="panel" id="moneyinfo"></div><div class="panel"><h3>Reset Modal</h3><p class="muted">Menghapus catatan modal awal dan tambahan saja. Produk, stok, penjualan, dan biaya tetap aman.</p><button class="danger" onclick="resetCapital()">Reset Modal</button></div><div class="panel"><h3>Reset Data</h3><p class="muted">Reset berlaku untuk data bersama di Supabase.</p><div class="actions"><button class="secondary" onclick="resetSales()">Reset Penjualan</button><button class="secondary" onclick="resetStock()">Reset Stok</button><button class="danger" onclick="resetAll()">Reset Semua Data</button></div></div></section>
+<section id="laporan"><div class="panel"><h3>Laporan Penjualan</h3><label>Periode laporan</label><select id="reportPeriod" onchange="renderReport()"><option value="all">Semua waktu</option><option value="day">Hari ini</option><option value="week">7 hari terakhir</option><option value="month">Bulan ini</option></select><div id="report"></div></div><div class="panel"><h3>Detail Penjualan</h3><div id="history"></div></div></section>
+<section id="scanqris" class="hidden"><div class="panel" style="text-align:center"><h3>QRIS Pembayaran</h3><p class="muted">Silakan scan QRIS ini untuk melakukan pembayaran.</p><div id="qrisDisplay"><p class="muted">QRIS belum diunggah.</p></div></div></section>
+<section id="pengaturan" class="hidden"><div class="panel"><h3>Pengaturan QRIS</h3><p class="muted">Upload atau ganti foto QRIS pembayaran. Foto akan tersimpan bersama di Supabase.</p><label>Foto QRIS</label><input id="qrisFile" type="file" accept="image/*"><button id="saveQrisButton" onclick="saveQris()">Simpan / Ganti Foto QRIS</button><div id="qrisPreview" style="margin-top:12px"></div></div></section>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://pfelwnusxomzoxopjnhs.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sWss5n0q-qogihY5a-w8lw_K_hJ3Rt8';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const defaults=[["Risol Mayo","🥟"],["Dimsum Goreng Keju","🥟"],["Dimsum Kukus","🍥"],["Keju Aroma","🧀"],["Tahu Pedas","🌶️"],["Lumpia Ubi Ungu","🍠"]];
+let data={products:[],cart:{},sales:[],capital:0,expenses:[]};let busy=false,cloudLoading=false;
+let savedQris='';
+const $=id=>document.getElementById(id);const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+function status(msg,kind=''){ $('syncStatus').textContent=msg;$('syncStatus').className='status '+kind; }
+function localLegacy(){try{return JSON.parse(localStorage.getItem('jmj')||'null')}catch(e){return null}}
+async function login(){if(busy)return;busy=true;$('loginButton').disabled=true;$('loginMessage').textContent='Sedang masuk...';try{const {data:d,error}=await sb.auth.signInWithPassword({email:$('loginEmail').value.trim(),password:$('loginPassword').value});if(error)throw error;await loadCloud();}catch(e){$('loginMessage').textContent='Gagal masuk: '+e.message;}finally{busy=false;$('loginButton').disabled=false;}}
+async function logout(){await sb.auth.signOut();$('appPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');data={products:[],cart:{},sales:[],capital:0,expenses:[]};savedQris='';}
+function toSale(row){return {id:row.id,date:new Date(row.created_at).getTime(),buyer:row.buyer_name||'Umum',total:Number(row.total||0),cost:Number(row.cost||0),items:row.items||[],payment_status:row.payment_status||'paid',payment_method:row.payment_method||'cash'}}
+async function loadQris(){
+  const {data:userData,error:userError}=await sb.auth.getUser();
+  if(userError)throw userError;
+  if(!userData.user)return;
+  const {data,error}=await sb.from('app_settings').select('qris_image').eq('owner_id',userData.user.id).maybeSingle();
+  if(error)throw error;
+  savedQris=data?.qris_image||'';
+  renderQris();
+}
+function renderQris(){
+  const safeImage=savedQris ? esc(savedQris) : '';
+  $('qrisDisplay').innerHTML=safeImage
+    ? `<img class="qris-image" src="${safeImage}" alt="QRIS Pembayaran">`
+    : '<p class="muted">QRIS belum diunggah. Silakan unggah melalui menu Pengaturan.</p>';
+  $('qrisPreview').innerHTML=safeImage
+    ? `<img class="qris-image" style="max-width:260px" src="${safeImage}" alt="Pratinjau QRIS">`
+    : '<p class="muted">Belum ada foto QRIS tersimpan.</p>';
+}
+async function saveQris(){
+  const file=$('qrisFile').files[0];
+  if(!file)return alert('Pilih foto QRIS terlebih dahulu.');
+  if(!file.type.startsWith('image/'))return alert('File harus berupa gambar.');
+  if(file.size>12*1024*1024)return alert('Ukuran foto maksimal 12 MB.');
+  const button=$('saveQrisButton');button.disabled=true;
+  try{
+    status('Memproses foto QRIS...');
+    const imageData=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Foto tidak dapat dibaca.'));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error('File gambar tidak valid.'));
+        img.onload=()=>{
+          const maxSide=1400,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(img.width*scale));
+          canvas.height=Math.max(1,Math.round(img.height*scale));
+          const ctx=canvas.getContext('2d');
+          ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          resolve(canvas.toDataURL('image/jpeg',0.86));
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    const {data:userData,error:userError}=await sb.auth.getUser();
+    if(userError)throw userError;
+    if(!userData.user)throw new Error('Sesi login habis. Silakan masuk kembali.');
+    status('Menyimpan foto QRIS...');
+    const {error}=await sb.from('app_settings').upsert({
+      owner_id:userData.user.id,
+      qris_image:imageData,
+      updated_at:new Date().toISOString()
+    },{onConflict:'owner_id'});
+    if(error)throw error;
+    savedQris=imageData;renderQris();$('qrisFile').value='';
+    status('Foto QRIS tersimpan dan tersinkron.','ok');
+    alert('Foto QRIS berhasil disimpan. HP lain yang login dengan akun sama dapat melihatnya.');
+  }catch(e){
+    status('Gagal menyimpan QRIS: '+e.message,'err');
+    alert('Gagal menyimpan QRIS: '+e.message);
+  }finally{button.disabled=false;}
+}
+async function loadCloud(){if(cloudLoading)return;cloudLoading=true;try{status('Memuat data bersama...');const [pr,sr,cr,er]=await Promise.all([sb.from('products').select('*').order('created_at'),sb.from('sales').select('*').order('created_at'),sb.from('capital_entries').select('*').order('created_at'),sb.from('expenses').select('*').order('created_at')]);for(const r of [pr,sr,cr,er])if(r.error)throw r.error;
+let remoteEmpty=!(pr.data.length||sr.data.length||cr.data.length||er.data.length);let legacy=localLegacy();
+if(remoteEmpty){if(legacy){status('Memindahkan data lama ke database...');const payload={products:legacy.products||[],sales:legacy.sales||[],capital:Number(legacy.capital||0),expenses:legacy.expenses||[]};const {error}=await sb.rpc('migrate_legacy_data',{p_data:payload});if(error)throw new Error('Migrasi data lama gagal: '+error.message);localStorage.setItem('jmj_backup_before_sync',JSON.stringify(legacy));}
+else{const {error}=await sb.from('products').insert(defaults.map(([name,emoji])=>({name,emoji,price:0,cost:0,stock:0})));if(error)throw error;}}
+const [p2,s2,c2,e2]=await Promise.all([sb.from('products').select('*').order('created_at'),sb.from('sales').select('*').order('created_at'),sb.from('capital_entries').select('*').order('created_at'),sb.from('expenses').select('*').order('created_at')]);for(const r of [p2,s2,c2,e2])if(r.error)throw r.error;
+data.products=p2.data;data.sales=s2.data.map(toSale);data.capital=c2.data.reduce((a,x)=>a+Number(x.amount||0),0);data.expenses=e2.data.map(x=>({id:x.id,name:x.description,amount:Number(x.amount),date:new Date(x.created_at).getTime()}));await loadQris();$('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');status('Tersinkron — data dibagikan ke perangkat yang login.','ok');render();}finally{cloudLoading=false;}}
+async function refreshCloud(){try{await loadCloud();}catch(e){status('Gagal memuat data: '+e.message,'err');}}
+setInterval(()=>{if(!$('appPanel').classList.contains('hidden'))refreshCloud();},15000);
+function render(){ $('products').innerHTML=data.products.map((p,i)=>`<div class="item"><div class="pic">${p.emoji||'🍱'}</div><h3>${esc(p.name)}</h3><small>Stok: ${p.stock}</small><div class="price">${rupiah(p.price)}</div><button ${p.stock<=0?'disabled':''} onclick="addCart(${i})">Tambah</button></div>`).join('');let entries=Object.entries(data.cart);$('cart').innerHTML=entries.length?entries.map(([i,q])=>`${esc(data.products[i].name)} × ${q} — ${rupiah(data.products[i].price*q)}`).join('<br>'):'Belum ada barang dipilih.';$('total').textContent=rupiah(entries.reduce((s,[i,q])=>s+data.products[i].price*q,0));$('stocklist').innerHTML='<table><tr><th>Item</th><th>Stok</th><th>Harga</th><th></th></tr>'+data.products.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td><td>${rupiah(p.price)}</td><td><button class="secondary" onclick="editProduct(${i})">Edit</button></td></tr>`).join('')+'</table>';let revenue=data.sales.reduce((s,x)=>s+x.total,0),expenses=data.expenses.reduce((s,x)=>s+x.amount,0);$('moneyinfo').innerHTML=`Total modal masuk: <b>${rupiah(data.capital)}</b><br>Total biaya tercatat: ${rupiah(expenses)}<br>Total penjualan: ${rupiah(revenue)}`;renderReport();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderReport(){let period=$('reportPeriod')?.value||'all',now=new Date();let inPeriod=t=>{let d=new Date(t);if(period==='day')return d.toDateString()===now.toDateString();if(period==='week')return t>=Date.now()-7*86400000;if(period==='month')return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();return true};let filtered=data.sales.filter(x=>inPeriod(x.date)),expenses=data.expenses.filter(x=>inPeriod(x.date)).reduce((s,x)=>s+x.amount,0),revenue=filtered.reduce((s,x)=>s+x.total,0),cost=filtered.reduce((s,x)=>s+x.cost,0);$('report').innerHTML=`Jumlah transaksi: <b>${filtered.length}</b><br>Total penjualan: <b>${rupiah(revenue)}</b><br>Modal barang terjual: ${rupiah(cost)}<br>Biaya tercatat: ${rupiah(expenses)}<hr><div class="stat">${rupiah(revenue-cost-expenses)}</div><small>Perkiraan laba bersih periode ini</small>`;$('history').innerHTML=filtered.length?`<table><tr><th>Tanggal</th><th>Pembeli</th><th>Item dibeli</th><th>Total</th><th>Status</th><th>Bayar via</th><th>Detail</th></tr>${filtered.slice().reverse().map(x=>`<tr><td>${new Date(x.date).toLocaleString('id-ID')}</td><td>${esc(x.buyer||'Umum')}</td><td>${(Array.isArray(x.items)?x.items.map(it=>`${esc(it.name)} × ${it.qty}`).join('<br>'):'').toString()}</td><td>${rupiah(x.total)}</td><td>${x.payment_status==='unpaid'?'Belum bayar':'Sudah bayar'}</td><td>${x.payment_method==='qris'?'QRIS':'Cash'}</td><td><button class="secondary" onclick="togglePaymentEditor('${x.id}')">Edit</button></td></tr><tr id="payment-editor-${x.id}" class="hidden"><td colspan="7"><div class="panel"><b>Edit Pembayaran — ${esc(x.buyer||'Umum')}</b><div class="row"><div><label>Status pembayaran</label><select id="pay-status-${x.id}"><option value="unpaid" ${x.payment_status==='unpaid'?'selected':''}>Belum Bayar</option><option value="paid" ${x.payment_status!=='unpaid'?'selected':''}>Sudah Bayar</option></select></div><div><label>Metode pembayaran</label><select id="pay-method-${x.id}"><option value="cash" ${x.payment_method!=='qris'?'selected':''}>Cash</option><option value="qris" ${x.payment_method==='qris'?'selected':''}>QRIS</option></select></div></div><button onclick="savePayment('${x.id}')">Simpan Perubahan</button> <button class="secondary" onclick="togglePaymentEditor('${x.id}')">Batal</button></div></td></tr>`).join('')}</table>`:'Belum ada transaksi pada periode ini.';}
+function togglePaymentEditor(id){const el=$('payment-editor-'+id);if(el)el.classList.toggle('hidden');}
+async function savePayment(id){const payment_status=$('pay-status-'+id)?.value,payment_method=$('pay-method-'+id)?.value;if(!payment_status||!payment_method)return alert('Pilih status dan metode pembayaran.');try{status('Menyimpan perubahan pembayaran...');const {error}=await sb.from('sales').update({payment_status,payment_method}).eq('id',id);if(error)throw error;await loadCloud();alert('Status pembayaran berhasil diperbarui dan tersinkron ke perangkat lain.');}catch(e){status('Gagal menyimpan pembayaran: '+e.message,'err');alert('Gagal menyimpan: '+e.message);}}
+function addCart(i){data.cart[i]=(data.cart[i]||0)+1;render();}
+async function checkout(){let entries=Object.entries(data.cart);if(!entries.length)return alert('Keranjang masih kosong.');let items=[],total=0,cost=0;for(let [i,q] of entries){let p=data.products[i];if(p.stock<q)return alert('Stok '+p.name+' tidak cukup.');total+=Number(p.price)*q;cost+=Number(p.cost)*q;items.push({product_id:p.id,name:p.name,qty:q,price:Number(p.price),cost:Number(p.cost)});}try{status('Menyimpan penjualan...');const {error}=await sb.rpc('record_sale',{p_buyer_name:$('buyerName').value.trim()||'Umum',p_items:items,p_total:total,p_cost:cost,p_payment_status:$('paymentStatus').value,p_payment_method:$('paymentMethod').value});if(error)throw error;$('buyerName').value='';$('paymentStatus').value='paid';$('paymentMethod').value='cash';data.cart={};await loadCloud();alert('Penjualan tersimpan dan tersinkron.');}catch(e){status('Gagal menyimpan: '+e.message,'err');alert('Penjualan gagal disimpan: '+e.message);}}
+async function saveProduct(){let name=$('pname').value.trim();if(!name)return alert('Isi nama item.');try{const {error}=await sb.from('products').insert({name,emoji:'🍱',price:+$('pprice').value||0,cost:+$('pcost').value||0,stock:+$('pstock').value||0});if(error)throw error;$('pname').value=$('pprice').value=$('pcost').value=$('pstock').value='';await loadCloud();}catch(e){alert('Gagal menyimpan item: '+e.message);}}
+async function editProduct(i){let p=data.products[i],name=prompt('Nama item',p.name);if(name===null)return;let price=+(prompt('Harga jual',p.price)||0),cost=+(prompt('Modal per item',p.cost)||0),stock=+(prompt('Stok saat ini',p.stock)||0);if(stock<0||price<0||cost<0)return alert('Nilai tidak boleh negatif.');const {error}=await sb.from('products').update({name,price,cost,stock}).eq('id',p.id);if(error)return alert('Gagal mengubah item: '+error.message);await loadCloud();}
+async function addCapital(){let n=+$('capital').value;if(n<=0)return alert('Masukkan jumlah modal.');const {error}=await sb.from('capital_entries').insert({amount:n,note:'Modal tambahan'});if(error)return alert(error.message);$('capital').value='';await loadCloud();}
+async function addExpense(){let n=+$('expenseAmount').value;if(n<=0)return alert('Masukkan jumlah biaya.');const {error}=await sb.from('expenses').insert({description:$('expenseName').value.trim(),amount:n});if(error)return alert(error.message);$('expenseName').value=$('expenseAmount').value='';await loadCloud();}
+async function resetSales(){if(!confirm('Hapus seluruh riwayat penjualan bersama? Stok tidak dikembalikan otomatis. Lanjutkan?'))return;const {error}=await sb.from('sales').delete().not('id','is',null);if(error)return alert(error.message);await loadCloud();}
+async function resetCapital(){if(!confirm('Reset seluruh catatan modal awal dan tambahan? Data penjualan, stok, produk, dan biaya tidak akan dihapus.'))return;const {error}=await sb.from('capital_entries').delete().not('id','is',null);if(error)return alert('Gagal reset modal: '+error.message);await loadCloud();alert('Catatan modal berhasil direset.');}
+async function resetStock(){if(!confirm('Reset semua stok menjadi 0 di semua perangkat?'))return;const {error}=await sb.from('products').update({stock:0}).not('id','is',null);if(error)return alert(error.message);await loadCloud();}
+async function resetAll(){if(!confirm('PERINGATAN: Hapus semua produk, stok, transaksi, modal, dan biaya dari database bersama?'))return;if(!confirm('Konfirmasi terakhir. Data tidak dapat dipulihkan kecuali dari cadangan. Lanjutkan?'))return;for(const table of ['sales','expenses','capital_entries','products']){const {error}=await sb.from(table).delete().not('id','is',null);if(error)return alert('Gagal menghapus '+table+': '+error.message);}localStorage.removeItem('jmj');await loadCloud();}
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  $('tabs').querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  ['jualan','stok','modal','laporan','scanqris','pengaturan']
+    .forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+});
+sb.auth.getSession().then(({data:d,error})=>{if(error)return;if(d.session)loadCloud().catch(e=>{$('loginMessage').textContent='Gagal memuat data: '+e.message;});});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('service-worker.js');
+</script></body></html>
